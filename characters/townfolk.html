@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마을 일꾼 캐릭터</title>
+<!--
+  마을 일꾼 캐릭터 디자인 (농부 · 건축가 · 운반 일꾼 · 나무꾼)
+  - 외부 라이브러리 없이 이 파일 하나로 동작합니다. 브라우저로 열면 됩니다.
+  - 캐릭터는 CHARACTERS 배열의 데이터로 정의되고, makeCharacter()가 SVG를 만듭니다.
+  - 새 캐릭터: CHARACTERS에 항목을 추가하고 hat/outfit/tool/face 값을 고르세요.
+  - 명암: 부위마다 경계가 딱 끊기는 2톤 그라디언트(왼쪽 위 빛)로 로우폴리 느낌을 냅니다.
+-->
+<style>
+  :root {
+    --bg: #eaf4dc; --card: #ffffff; --ink: #2b2a26; --muted: #6f6b60;
+    --line: #d8e3c8; --accent: #4f9a3c; --ground: #cfe6b4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1d2419; --card: #283022; --ink: #eef0e6; --muted: #a9ad9c;
+      --line: #3a4532; --accent: #8fd16f; --ground: #34432b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Pretendard", "Noto Sans KR", system-ui, sans-serif; }
+  header { max-width: 1100px; margin: 0 auto; padding: 28px 16px 8px; }
+  h1 { margin: 0 0 6px; font-size: 26px; }
+  header p { margin: 0; color: var(--muted); }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  button { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--card);
+    color: var(--ink); border-radius: 10px; padding: 7px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .stage { background: linear-gradient(180deg, transparent 0 82%, var(--ground) 82%); padding: 10px 10px 0; }
+  .stage svg { display: block; width: 100%; height: auto; }
+  .info { padding: 10px 14px 14px; }
+  .info h2 { margin: 0; font-size: 18px; }
+  .info .role { color: var(--accent); font-size: 13px; font-weight: 600; }
+  .info p { margin: 6px 0 10px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .info .bar { margin-top: 0; }
+  .info button { font-size: 12px; padding: 5px 9px; }
+
+  /* 애니메이션: 숨쉬기, 눈 깜빡임, 일하기(팔 휘두르기) */
+  .body { animation: bob 2.4s ease-in-out infinite; }
+  .eyes { animation: blink 4s infinite; transform-origin: 100px 98px; }
+  .tool-arm { transform-origin: 141px 140px; }
+  .working .tool-arm { animation: swing .7s ease-in-out infinite; }
+  .working .body { animation-duration: .7s; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  @keyframes blink { 0%,94%,100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+  @keyframes swing { 0%,100% { transform: rotate(0); } 45% { transform: rotate(-38deg); } 60% { transform: rotate(6deg); } }
+  @media (prefers-reduced-motion: reduce) { .body, .eyes, .tool-arm { animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>마을 일꾼 캐릭터</h1>
+  <p>농장 경영 게임 스타일의 귀여운 로우폴리 일꾼들. 큰 머리, 짧은 몸, 2톤 명암.</p>
+  <div class="bar">
+    <button id="workAll">모두 일하기</button>
+    <button id="copyCode">전체 코드 복사</button>
+  </div>
+</header>
+<main id="grid"></main>
+
+<script>
+/* ===== 캐릭터 데이터 ===== */
+const CHARACTERS = [
+  {
+    id: "farmer", name: "보리", role: "농부",
+    desc: "밀짚모자와 멜빵바지, 쇠스랑. 밭 갈기, 씨 뿌리기, 수확 담당.",
+    hat: "straw", outfit: "overalls", tool: "pitchfork", face: "smile",
+    palettes: [
+      { skin: "#f4c7a1", hair: "#7a4a26", shirt: "#e8574a", pants: "#3d7bd0", boots: "#6b4528", hat: "#efc768", hatBand: "#c8402f" },
+      { skin: "#c98d63", hair: "#2e1d14", shirt: "#f2d04b", pants: "#4c8a4a", boots: "#5a3a22", hat: "#e8c06a", hatBand: "#3d7bd0" },
+    ],
+  },
+  {
+    id: "builder", name: "망치", role: "건축가",
+    desc: "안전모, 형광 조끼, 공구 벨트와 망치. 건물 짓기와 수리 담당.",
+    hat: "hardhat", outfit: "vest", tool: "hammer", face: "mustache",
+    palettes: [
+      { skin: "#e0a77e", hair: "#3b2a20", shirt: "#f3efe4", pants: "#4b5567", boots: "#4a3626", hat: "#ffc83a", vest: "#ff8a1e" },
+      { skin: "#8f5c3e", hair: "#1c1410", shirt: "#d9e6f2", pants: "#5a4a3a", boots: "#3a2a1e", hat: "#ffffff", vest: "#c6e03a" },
+    ],
+  },
+  {
+    id: "hauler", name: "콩콩", role: "운반 일꾼",
+    desc: "캡모자와 앞치마. 수확물 상자를 창고와 시장으로 나릅니다.",
+    hat: "cap", outfit: "apron", tool: "crate", face: "smile",
+    palettes: [
+      { skin: "#9a6342", hair: "#1f1612", shirt: "#4fae6a", pants: "#7b5a3b", boots: "#4b3424", hat: "#2f8fd6", apron: "#f3e3c3" },
+      { skin: "#f6d0b0", hair: "#d98a3a", shirt: "#8f6fd6", pants: "#3e4f6a", boots: "#5a3a22", hat: "#f05f86", apron: "#fff4dc" },
+    ],
+  },
+  {
+    id: "lumberjack", name: "솔", role: "나무꾼",
+    desc: "털모자, 체크 셔츠, 덥수룩한 수염과 도끼. 목재 담당.",
+    hat: "beanie", outfit: "plaid", tool: "axe", face: "beard",
+    palettes: [
+      { skin: "#f0b78b", hair: "#8a4a22", shirt: "#d6423a", pants: "#2f4c70", boots: "#5a3a22", hat: "#2f7d55" },
+      { skin: "#b97a52", hair: "#2a1d16", shirt: "#3a7fc4", pants: "#4a3f35", boots: "#3a2a1e", hat: "#e0702a" },
+    ],
+  },
+];
+
+/* ===== 색 도우미 ===== */
+function shade(hex, k = 0.84) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * k));
+  return "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+}
+
+/* ===== SVG 생성 ===== */
+let uidCounter = 0;
+function makeCharacter(ch, pal) {
+  const uid = "c" + (uidCounter++);
+  const grads = new Map();
+  // 2톤 면 채우기: 왼쪽 위는 밝은 색, 오른쪽 아래는 그림자 색
+  const F = hex => {
+    if (!grads.has(hex)) grads.set(hex, `${uid}g${grads.size}`);
+    return `url(#${grads.get(hex)})`;
+  };
+  const metal = "#b9c2cc", wood = "#b07a45", dark = "#2b1d16";
+  const p = [];
+
+  // 다리, 신발
+  p.push(`<rect x="76" y="186" width="20" height="42" rx="6" fill="${F(pal.pants)}"/>`);
+  p.push(`<rect x="104" y="186" width="20" height="42" rx="6" fill="${F(pal.pants)}"/>`);
+  p.push(`<rect x="70" y="223" width="29" height="15" rx="7" fill="${F(pal.boots)}"/>`);
+  p.push(`<rect x="101" y="223" width="29" height="15" rx="7" fill="${F(pal.boots)}"/>`);
+
+  // 몸통
+  p.push(`<path d="M68 134 Q100 126 132 134 L137 192 Q100 200 63 192 Z" fill="${F(pal.shirt)}"/>`);
+  p.push(`<path d="M64 180 L136 180 L137 192 Q100 201 63 192 Z" fill="${F(pal.pants)}"/>`);
+
+  // 옷
+  if (ch.outfit === "overalls") {
+    p.push(`<rect x="77" y="148" width="46" height="46" rx="6" fill="${F(pal.pants)}"/>`);
+    p.push(`<path d="M82 150 L74 133 M118 150 L126 133" stroke="${shade(pal.pants, .85)}" stroke-width="7" stroke-linecap="round"/>`);
+    p.push(`<circle cx="84" cy="155" r="3" fill="#f2d36b"/><circle cx="116" cy="155" r="3" fill="#f2d36b"/>`);
+    p.push(`<rect x="90" y="162" width="20" height="13" rx="3" fill="${shade(pal.pants, .88)}"/>`);
+  } else if (ch.outfit === "vest") {
+    p.push(`<path d="M68 134 L91 132 L90 182 L64 182 Z" fill="${F(pal.vest)}"/>`);
+    p.push(`<path d="M132 134 L109 132 L110 182 L136 182 Z" fill="${F(pal.vest)}"/>`);
+    p.push(`<path d="M66 160 L90 160 M110 160 L134 160" stroke="#eef3f6" stroke-width="5"/>`);
+    p.push(`<rect x="62" y="177" width="76" height="9" rx="3" fill="${F("#7a4f2a")}"/>`);
+    p.push(`<rect x="94" y="176" width="12" height="11" rx="2" fill="#e3c25a"/>`);
+    p.push(`<rect x="68" y="182" width="16" height="14" rx="3" fill="${F("#94653a")}"/>`);
+    p.push(`<rect x="116" y="182" width="16" height="14" rx="3" fill="${F("#94653a")}"/>`);
+    p.push(`<rect x="73" y="171" width="3" height="13" fill="#e6c25a"/>`); // 연필
+  } else if (ch.outfit === "apron") {
+    p.push(`<path d="M86 150 L80 134 M114 150 L120 134" stroke="${shade(pal.apron, .85)}" stroke-width="4" stroke-linecap="round"/>`);
+    p.push(`<rect x="76" y="148" width="48" height="48" rx="7" fill="${F(pal.apron)}"/>`);
+  } else if (ch.outfit === "plaid") {
+    const st = shade(pal.shirt, .45);
+    [76, 92, 108, 124].forEach(x => p.push(`<rect x="${x - 3}" y="136" width="6" height="44" fill="${st}" opacity=".35"/>`));
+    [148, 166].forEach(y => p.push(`<rect x="67" y="${y - 3}" width="66" height="6" fill="${st}" opacity=".35"/>`));
+    p.push(`<rect x="62" y="177" width="76" height="8" rx="3" fill="${F("#4a3020")}"/>`);
+    p.push(`<rect x="94" y="176" width="12" height="10" rx="2" fill="#c9b07a"/>`);
+  }
+
+  // 왼팔
+  const crate = ch.tool === "crate";
+  const armH = crate ? 34 : 44;
+  p.push(`<rect x="50" y="136" width="18" height="${armH}" rx="9" fill="${F(pal.shirt)}"/>`);
+  if (!crate) p.push(`<circle cx="59" cy="182" r="9" fill="${F(pal.skin)}"/>`);
+
+  // 오른팔 (+ 도구). 일하기 애니메이션에서 어깨 기준으로 회전
+  const arm = [];
+  const toolG = (rot, body) => `<g transform="rotate(${rot} 141 182)">${body}</g>`;
+  if (ch.tool === "pitchfork") {
+    arm.push(toolG(12, `
+      <rect x="138" y="34" width="6" height="200" rx="3" fill="${F(wood)}"/>
+      <rect x="126" y="30" width="30" height="7" rx="3" fill="${F(metal)}"/>
+      <rect x="126" y="6" width="5" height="28" rx="2.5" fill="${F(metal)}"/>
+      <rect x="138.5" y="2" width="5" height="32" rx="2.5" fill="${F(metal)}"/>
+      <rect x="151" y="6" width="5" height="28" rx="2.5" fill="${F(metal)}"/>`));
+  }
+  if (ch.tool === "hammer") {
+    arm.push(toolG(22, `
+      <rect x="138" y="118" width="7" height="76" rx="3" fill="${F(wood)}"/>
+      <rect x="124" y="106" width="36" height="16" rx="3" fill="${F("#7d8792")}"/>
+      <path d="M160 108 L170 104 L170 124 L160 120 Z" fill="${F("#6b747e")}"/>`));
+  }
+  if (ch.tool === "axe") {
+    arm.push(toolG(14, `
+      <rect x="138" y="88" width="7" height="112" rx="3" fill="${F(wood)}"/>
+      <path d="M144 92 L166 84 Q176 104 166 126 L144 118 Z" fill="${F(metal)}"/>
+      <path d="M166 84 Q176 104 166 126" stroke="#eef2f5" stroke-width="2.5" fill="none"/>`));
+  }
+  arm.push(`<rect x="132" y="136" width="18" height="${armH}" rx="9" fill="${F(pal.shirt)}"/>`);
+  if (!crate) arm.push(`<circle cx="141" cy="182" r="9" fill="${F(pal.skin)}"/>`);
+  p.push(`<g class="${crate ? "" : "tool-arm"}">${arm.join("")}</g>`);
+
+  // 상자 (운반 일꾼): 몸 앞에 들고 있음
+  if (crate) {
+    p.push(`<circle cx="80" cy="148" r="10" fill="${F("#e8483c")}"/><circle cx="98" cy="144" r="12" fill="${F("#7cc457")}"/>`);
+    p.push(`<circle cx="117" cy="148" r="10" fill="${F("#f39a2b")}"/><circle cx="106" cy="150" r="8" fill="${F("#e8483c")}"/>`);
+    p.push(`<rect x="62" y="150" width="76" height="44" rx="4" fill="${F("#c98a4b")}"/>`);
+    p.push(`<path d="M64 165 L136 165 M64 180 L136 180" stroke="#8f5d2e" stroke-width="2.5"/>`);
+    p.push(`<path d="M62 152 L62 192 M138 152 L138 192" stroke="#8f5d2e" stroke-width="5"/>`);
+    p.push(`<circle cx="63" cy="168" r="9" fill="${F(pal.skin)}"/><circle cx="137" cy="168" r="9" fill="${F(pal.skin)}"/>`);
+  }
+
+  // 머리
+  p.push(`<circle cx="58" cy="96" r="9" fill="${F(pal.skin)}"/><circle cx="142" cy="96" r="9" fill="${F(pal.skin)}"/>`);
+  p.push(`<rect x="58" y="52" width="84" height="84" rx="36" fill="${F(pal.skin)}"/>`);
+  p.push(`<path d="M58 88 Q58 50 100 50 Q142 50 142 88 Q130 72 100 74 Q70 72 58 88 Z" fill="${F(pal.hair)}"/>`);
+
+  // 얼굴
+  const face = [];
+  face.push(`<ellipse cx="74" cy="111" rx="7" ry="4" fill="#ff8b8b" opacity=".45"/>`);
+  face.push(`<ellipse cx="126" cy="111" rx="7" ry="4" fill="#ff8b8b" opacity=".45"/>`);
+  face.push(`<path d="M78 86 Q84 83 90 86 M110 86 Q116 83 122 86" stroke="${pal.hair}" stroke-width="3" stroke-linecap="round" fill="none"/>`);
+  face.push(`<ellipse cx="100" cy="105" rx="4.5" ry="3.2" fill="${shade(pal.skin, .82)}"/>`);
+  if (ch.face === "beard") {
+    face.push(`<path d="M60 96 Q62 144 100 148 Q138 144 140 96 Q134 112 122 114 Q100 106 78 114 Q66 112 60 96 Z" fill="${F(pal.hair)}"/>`);
+    face.push(`<path d="M92 120 Q100 126 108 120" stroke="${dark}" stroke-width="3" stroke-linecap="round" fill="none"/>`);
+  } else if (ch.face === "mustache") {
+    face.push(`<path d="M93 120 Q100 125 107 120" stroke="#6b2e1f" stroke-width="3" stroke-linecap="round" fill="none"/>`);
+    face.push(`<path d="M84 115 Q92 107 100 112 Q108 107 116 115 Q108 119 100 116 Q92 119 84 115 Z" fill="${pal.hair}"/>`);
+  } else {
+    face.push(`<path d="M90 114 Q100 123 110 114" stroke="#6b2e1f" stroke-width="3" stroke-linecap="round" fill="none"/>`);
+  }
+  p.push(face.join(""));
+  p.push(`<g class="eyes"><ellipse cx="84" cy="98" rx="5" ry="6.5" fill="${dark}"/><ellipse cx="116" cy="98" rx="5" ry="6.5" fill="${dark}"/>
+    <circle cx="86" cy="95.5" r="1.8" fill="#fff"/><circle cx="118" cy="95.5" r="1.8" fill="#fff"/></g>`);
+
+  // 모자
+  if (ch.hat === "straw") {
+    p.push(`<ellipse cx="100" cy="62" rx="66" ry="14" fill="${F(pal.hat)}"/>`);
+    p.push(`<path d="M70 62 Q70 26 100 24 Q130 26 130 62 Z" fill="${F(pal.hat)}"/>`);
+    p.push(`<rect x="70" y="49" width="60" height="9" fill="${F(pal.hatBand)}"/>`);
+    p.push(`<path d="M44 62 Q100 78 156 62" stroke="${shade(pal.hat, .7)}" stroke-width="1.5" fill="none" stroke-dasharray="4 4"/>`);
+  } else if (ch.hat === "hardhat") {
+    p.push(`<path d="M62 68 Q62 28 100 26 Q138 28 138 68 Z" fill="${F(pal.hat)}"/>`);
+    p.push(`<rect x="94" y="28" width="12" height="38" rx="6" fill="${shade(pal.hat, .9)}"/>`);
+    p.push(`<rect x="50" y="62" width="100" height="11" rx="5.5" fill="${F(pal.hat)}"/>`);
+  } else if (ch.hat === "cap") {
+    p.push(`<path d="M62 74 Q62 36 100 34 Q138 36 138 74 Z" fill="${F(pal.hat)}"/>`);
+    p.push(`<path d="M62 72 Q100 64 138 72 Q132 88 100 86 Q68 88 62 72 Z" fill="${F(shade(pal.hat, .85))}"/>`);
+    p.push(`<circle cx="100" cy="35" r="4" fill="${shade(pal.hat, .7)}"/>`);
+    p.push(`<circle cx="100" cy="54" r="8" fill="#fff"/><path d="M96 56 L100 50 L104 56" stroke="${pal.hat}" stroke-width="2.5" fill="none"/>`);
+  } else if (ch.hat === "beanie") {
+    p.push(`<path d="M60 82 Q60 38 100 36 Q140 38 140 82 Z" fill="${F(pal.hat)}"/>`);
+    p.push(`<rect x="56" y="70" width="88" height="17" rx="8.5" fill="${F(shade(pal.hat, .85))}"/>`);
+    p.push(`<circle cx="100" cy="33" r="10" fill="${F("#f4efe2")}"/>`);
+  }
+
+  const defs = [...grads].map(([hex, id]) =>
+    `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0.35">` +
+    `<stop offset="0.64" stop-color="${hex}"/><stop offset="0.64" stop-color="${shade(hex)}"/></linearGradient>`).join("");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 250" role="img" aria-label="${ch.role} ${ch.name}">
+<defs>${defs}</defs>
+<ellipse cx="100" cy="238" rx="54" ry="9" fill="#000" opacity=".16"/>
+<g class="body" stroke-linejoin="round">${p.join("\n")}</g>
+</svg>`;
+}
+
+/* ===== 화면 구성 ===== */
+const grid = document.getElementById("grid");
+CHARACTERS.forEach(ch => {
+  let pi = 0;
+  const card = document.createElement("article");
+  card.className = "card";
+  card.innerHTML = `<div class="stage"></div>
+    <div class="info"><span class="role">${ch.role}</span><h2>${ch.name}</h2><p>${ch.desc}</p>
+    <div class="bar"><button data-a="work">일하기</button><button data-a="color">색 바꾸기</button><button data-a="svg">SVG 저장</button></div></div>`;
+  const stage = card.querySelector(".stage");
+  const render = () => { stage.innerHTML = makeCharacter(ch, ch.palettes[pi]); };
+  render();
+  card.addEventListener("click", e => {
+    const a = e.target.dataset.a;
+    if (a === "work") card.classList.toggle("working");
+    if (a === "color") { pi = (pi + 1) % ch.palettes.length; render(); }
+    if (a === "svg") {
+      const blob = new Blob([stage.innerHTML], { type: "image/svg+xml" });
+      const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `${ch.id}.svg` });
+      link.click(); URL.revokeObjectURL(link.href);
+    }
+  });
+  grid.appendChild(card);
+});
+document.getElementById("workAll").onclick = () => {
+  const cards = [...document.querySelectorAll(".card")];
+  const on = !cards.every(c => c.classList.contains("working"));
+  cards.forEach(c => c.classList.toggle("working", on));
+};
+document.getElementById("copyCode").onclick = async e => {
+  try {
+    await navigator.clipboard.writeText("<!doctype html>\n" + document.documentElement.outerHTML.replace(/<main id="grid">[\s\S]*?<\/main>/, '<main id="grid"></main>'));
+    e.target.textContent = "복사됨!";
+  } catch { e.target.textContent = "복사 실패: 파일을 직접 여세요"; }
+  setTimeout(() => (e.target.textContent = "전체 코드 복사"), 1500);
+};
+</script>
+</body>
+</html>
