@@ -1,0 +1,103 @@
+/* 인형뽑기 디자인 토큰 (claw-machine-design)
+ * 접두사 --cm- 는 claw machine. 값은 tokens.json 과 같다.
+ */
+:root {
+  /* ── 방(배경) ───────────────────────── */
+  --cm-night-900: #0d0a1f; /* 가장 먼 배경 */
+  --cm-night-800: #161233; /* 바닥, 벽 */
+  --cm-night-700: #221c4a; /* 패널 바탕 */
+  --cm-night-glow: rgba(255, 79, 163, 0.18); /* 기계 뒤 바닥 반사광 */
+
+  /* ── 캐비닛 ─────────────────────────── */
+  --cm-cabinet-500: #ff4fa3; /* 몸체 기본(딸기 핑크) */
+  --cm-cabinet-600: #e03589; /* 몸체 그림자 면 */
+  --cm-cabinet-300: #ff9ccb; /* 몸체 하이라이트 */
+  --cm-cabinet-trim: #fff1f8; /* 몸체 모서리 몰딩 */
+
+  /* 캐비닛 대체 색 세트(테마). 한 기계에 하나만 쓴다 */
+  --cm-cabinet-alt-mint: #2fd8b8;
+  --cm-cabinet-alt-sky: #4aa8ff;
+  --cm-cabinet-alt-lemon: #ffcc33;
+
+  /* ── 네온 ───────────────────────────── */
+  --cm-neon-pink: #ff5fd2;
+  --cm-neon-cyan: #3ff3ff;
+  --cm-neon-yellow: #ffe94a;
+  --cm-neon-glow-sm: 0 0 4px currentColor, 0 0 10px currentColor;
+  --cm-neon-glow-lg: 0 0 6px currentColor, 0 0 18px currentColor, 0 0 36px currentColor;
+
+  /* ── 유리 ───────────────────────────── */
+  --cm-glass-tint: rgba(170, 220, 255, 0.07);
+  --cm-glass-edge: rgba(255, 255, 255, 0.35);
+  --cm-glass-streak: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.16) 38%, transparent 46%);
+
+  /* ── 플레이필드 ─────────────────────── */
+  --cm-field-back: #2a2160; /* 뒷벽 */
+  --cm-field-floor: #3b2f86; /* 인형 더미 아래 바닥 */
+  --cm-field-light: rgba(255, 245, 220, 0.22); /* 천장 조명 원뿔 */
+
+  /* ── 금속 ───────────────────────────── */
+  --cm-chrome-100: #f4f6fb;
+  --cm-chrome-300: #c3c9d8;
+  --cm-chrome-500: #8a92a8;
+  --cm-chrome-700: #4b5268;
+  --cm-chrome-gradient: linear-gradient(90deg, #4b5268, #f4f6fb 45%, #c3c9d8 55%, #8a92a8);
+
+  /* ── 경품(인형 몸 색) ───────────────── */
+  --cm-prize-peach: #ffb38a;
+  --cm-prize-lilac: #b99bff;
+  --cm-prize-mint: #8ff0c8;
+  --cm-prize-butter: #ffe08a;
+  --cm-prize-sky: #8fd3ff;
+  --cm-prize-coral: #ff7f8f;
+  --cm-prize-ink: #2b2140; /* 눈, 입 */
+  --cm-prize-blush: rgba(255, 110, 150, 0.55); /* 볼터치 */
+
+  /* ── 신호 ───────────────────────────── */
+  --cm-win: #ffe94a;
+  --cm-miss: #8a92a8; /* 실패는 빨강이 아니라 차분한 회색: 벌주지 않는다 */
+  --cm-danger: #ff5a5a; /* 시간 5초 이하 경고에만 */
+
+  /* ── 텍스트 ─────────────────────────── */
+  --cm-text: #fff7fc;
+  --cm-text-sub: #c9bfe8;
+  --cm-text-on-cabinet: #3a0f2a;
+
+  /* ── 글꼴 ───────────────────────────── */
+  --cm-font-display: "Black Han Sans", "Noto Sans KR", system-ui, sans-serif; /* 마키 간판, 큰 숫자 */
+  --cm-font-ui: "Noto Sans KR", system-ui, sans-serif;
+  --cm-font-digit: "Orbitron", "Noto Sans KR", monospace; /* 타이머, 크레딧 숫자 */
+  --cm-text-marquee: clamp(28px, 8vw, 56px);
+  --cm-text-digit: clamp(22px, 6vw, 40px);
+  --cm-text-label: 14px;
+  --cm-text-body: 16px;
+
+  /* ── 간격, 곡률 ─────────────────────── */
+  --cm-space-1: 4px;
+  --cm-space-2: 8px;
+  --cm-space-3: 12px;
+  --cm-space-4: 16px;
+  --cm-space-6: 24px;
+  --cm-space-8: 32px;
+  --cm-radius-cabinet: 28px; /* 캐비닛 상단 모서리 */
+  --cm-radius-panel: 16px;
+  --cm-radius-button: 999px;
+  --cm-touch-min: 56px; /* 조작 버튼 최소 크기 */
+
+  /* ── 그림자 ─────────────────────────── */
+  --cm-shadow-cabinet: 0 30px 60px rgba(0, 0, 0, 0.55), inset 0 -10px 0 var(--cm-cabinet-600);
+  --cm-shadow-button: 0 6px 0 var(--cm-chrome-700), 0 10px 18px rgba(0, 0, 0, 0.4);
+  --cm-shadow-button-pressed: 0 1px 0 var(--cm-chrome-700), 0 3px 6px rgba(0, 0, 0, 0.4);
+
+  /* ── 시간, 이징 (motion.md 참고) ────── */
+  --cm-ease-heavy: cubic-bezier(0.55, 0, 0.25, 1); /* 집게 수평 이동 */
+  --cm-ease-drop: cubic-bezier(0.4, 0, 1, 1); /* 하강: 점점 빨라짐 */
+  --cm-ease-lift: cubic-bezier(0.2, 0.7, 0.3, 1); /* 상승: 힘차게 출발 */
+  --cm-ease-squish: cubic-bezier(0.34, 1.56, 0.64, 1); /* 인형 튕김 */
+  --cm-dur-tap: 90ms;
+  --cm-dur-drop: 1100ms;
+  --cm-dur-grab: 450ms;
+  --cm-dur-lift: 900ms;
+  --cm-dur-return: 1400ms;
+  --cm-dur-celebrate: 1800ms;
+}
