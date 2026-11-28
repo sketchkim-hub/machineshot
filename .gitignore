@@ -15,3 +15,6 @@ public/render3d
 public/render3d_z
 public/render3d_sp
 public/render3d_wc
+
+# 게임 에셋(GLB)은 저장소에 포함 — blender/flowerfarm3d.py 로 다시 만들 수 있음
+!game/public/models/

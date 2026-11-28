@@ -8,6 +8,8 @@
 | `ShredderGuide` | 산업용 2축 파쇄기: 작동 원리, HS 코드, 자율안전확인과 세관장 확인, 수입 일정과 창고 예약, 안전 수칙 (CAD 도면 스타일, 약 3분) |
 | `FreezerGuide` | 산업용 나선형 급속 냉동기 수입: 구조와 원리, 공장 배치도, 냉동 능력·냉매, 세관장 확인(전기·전파 인증), 고압가스 안전검사 (CAD 도면 스타일, 약 3분) |
 
+**게임**: `game/` 폴더에는 Blender 로우폴리 에셋으로 만든 화훼 절화 농장 3D 게임 **꽃길농장**이 있습니다. 실행 방법과 디자인 문서는 [`game/README.md`](game/README.md)에 있습니다.
+
 파쇄기와 냉동기 영상은 SVG로 그린 도면 애니메이션이라 Blender 렌더가 필요 없습니다. 냉동기 대본은 `narration/freezer_script.json`(`--name freezer`)입니다.
 
 ```bash
