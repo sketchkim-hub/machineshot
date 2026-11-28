@@ -9,8 +9,14 @@
 3. 프로젝트 파일로 다음을 올립니다.
    - `references/tokens.css`, `references/tokens.json`
    - `references/components.md`, `references/motion.md`, `references/balance.md`, `references/sound.md`, `references/checklist.md`
-   - `assets/demo.html` (기준 구현)
+   - `references/3d.md` (3D 뷰 규칙)
+   - `assets/demo.html` (2D 기준 구현), `assets/demo3d.html` (3D 기준 구현)
 4. 프로젝트 안에서 대화를 시작합니다.
+
+```
+첨부한 demo3d.html을 출발점으로 인형을 50개로 늘리고, 쉬운 난이도에서는
+집게 아래 바닥에 조준점을 보여 줘. 3d.md 규칙을 지켜 줘.
+```
 
 ```
 첨부한 demo.html을 출발점으로, 캐비닛 색을 민트 테마로 바꾸고
@@ -19,7 +25,7 @@
 
 ## 방법 2. 사용자 지정 지침
 
-설정의 사용자 지정 지침(Customize / Custom Instructions)에 `system-prompt.md`를 붙여 넣습니다. 모든 대화에 적용되므로 인형뽑기 작업을 할 때만 켜 두는 것이 좋습니다. 글자 수 제한에 걸리면 `[사운드]`, `[접근성]` 단락부터 지웁니다.
+설정의 사용자 지정 지침(Customize / Custom Instructions)에 `system-prompt.md`를 붙여 넣습니다. 모든 대화에 적용되므로 인형뽑기 작업을 할 때만 켜 두는 것이 좋습니다. 글자 수 제한에 걸리면 `[사운드]`, `[접근성]` 단락부터 지우고, 3D를 쓰지 않으면 `[3D 뷰]` 단락도 지웁니다.
 
 ## 방법 3. xAI API로 만든 봇
 
